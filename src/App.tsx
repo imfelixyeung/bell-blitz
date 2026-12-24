@@ -1,36 +1,37 @@
-import { APITester } from "./APITester";
+import { cn } from "@heroui/styles";
+import Card from "./components/card";
+import { useGame } from "./game";
 import "./index.css";
 
-import logo from "./logo.svg";
-import reactLogo from "./react.svg";
-
 export function App() {
-    return (
-        <div className="max-w-7xl mx-auto p-8 text-center relative z-10">
-            <div className="flex justify-center items-center gap-8 mb-8">
-                <img
-                    src={logo}
-                    alt="Bun Logo"
-                    className="h-24 p-6 transition-all duration-300 hover:drop-shadow-[0_0_2em_#646cffaa] scale-120"
-                />
-                <img
-                    src={reactLogo}
-                    alt="React Logo"
-                    className="h-24 p-6 transition-all duration-300 hover:drop-shadow-[0_0_2em_#61dafbaa] animate-[spin_20s_linear_infinite]"
-                />
-            </div>
+    const game = useGame();
 
-            <h1 className="text-5xl font-bold my-4 leading-tight">
-                Bun + React
-            </h1>
-            <p>
-                Edit{" "}
-                <code className="bg-[#1a1a1a] px-2 py-1 rounded font-mono">
-                    src/App.tsx
-                </code>{" "}
-                and save to test HMR
-            </p>
-            <APITester />
+    return (
+        <div>
+            <div className="grid grid-cols-6">
+                {game.players.map((player, index) => {
+                    return (
+                        <div
+                            className={cn(
+                                "border",
+                                game.nextPlayer === player &&
+                                    "border-b-warning",
+                            )}
+                            key={index}
+                        >
+                            {player.card && (
+                                <Card
+                                    card={player.card}
+                                    highlight={game.winningFruits.includes(
+                                        player.card.fruit,
+                                    )}
+                                />
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+            <button onClick={game.step}>Step</button>
         </div>
     );
 }

@@ -7,10 +7,14 @@
         "dev": "bun --hot src/index.ts",
         "start": "NODE_ENV=production bun src/index.ts",
         "build": "bun run build.ts",
-        "typecheck": "bun check"
+        "typecheck": "bun check",
+        "ci": "bun fmt && bun check && bun lint"
     },
     "dependencies": {
+        "@heroui/react": "^3.2.9",
+        "@heroui/styles": "^3.2.9",
         "bun-plugin-tailwind": "^0.1.2",
+        "lucide-react": "^1.96.0",
         "react": "^19",
         "react-dom": "^19",
         "tailwindcss": "^4.1.11"
