@@ -4,9 +4,19 @@ import { useGame } from "./game";
 import "./index.css";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import Results from "./components/results";
+import correctSound from "@/assets/correct.wav";
+import wrongSound from "@/assets/wrong.wav";
+import useSound from "use-sound";
 
 export function App() {
-    const game = useGame();
+    const [playCorrect] = useSound(correctSound);
+    const [playWrong] = useSound(wrongSound);
+
+    const game = useGame({
+        onCorrect: () => void playCorrect(),
+        onWrong: () => void playWrong(),
+    });
+
     useHotkeys([
         { hotkey: "ArrowUp", callback: () => game.step() },
         { hotkey: "ArrowDown", callback: () => game.step() },

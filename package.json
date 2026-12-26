@@ -18,7 +18,8 @@
         "lucide-react": "^1.96.0",
         "react": "^19",
         "react-dom": "^19",
-        "tailwindcss": "^4.1.11"
+        "tailwindcss": "^4.1.11",
+        "use-sound": "^5.0.0"
     },
     "devDependencies": {
         "@types/bun": "latest",

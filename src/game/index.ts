@@ -23,7 +23,13 @@ const checkWinningCombination = (cards: Card[]) => {
         .map(([fruit]) => fruit as Fruit);
 };
 
-export const useGame = () => {
+export const useGame = ({
+    onCorrect,
+    onWrong,
+}: {
+    onCorrect: () => void;
+    onWrong: () => void;
+}) => {
     const [deck, setDeck] = useState(() => makeDeck());
     const [players, setPlayers] = useState(() =>
         Array.from({ length: PLAYER_COUNT }).map(() => ({
@@ -85,6 +91,8 @@ export const useGame = () => {
         setRound({ correct: null, time: { start: Date.now(), end: null } });
     };
     const endRound = (correct: boolean) => {
+        (correct ? onCorrect : onWrong)();
+
         setRound(({ time: { start } }) => ({
             correct,
             time: { start, end: Date.now() },
