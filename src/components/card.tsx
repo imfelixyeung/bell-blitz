@@ -25,20 +25,47 @@ const fruitData: Record<Fruit, { Icon: LucideIcon; className: string }> = {
     },
 };
 
+const fruitPositions: Record<CardType["count"], string[]> = {
+    1: ["col-start-2 row-start-2"],
+    2: ["col-start-2 row-start-1", "col-start-2 row-start-3"],
+    3: [
+        "col-start-2 row-start-1",
+        "col-start-2 row-start-2",
+        "col-start-2 row-start-3",
+    ],
+    4: [
+        "col-start-1 row-start-1",
+        "col-start-3 row-start-1",
+        "col-start-1 row-start-3",
+        "col-start-3 row-start-3",
+    ],
+    5: [
+        "col-start-1 row-start-1",
+        "col-start-3 row-start-1",
+        "col-start-2 row-start-2",
+        "col-start-1 row-start-3",
+        "col-start-3 row-start-3",
+    ],
+};
+
 const Card = ({ card, highlight }: { card: CardType; highlight: boolean }) => {
     const fruit = fruitData[card.fruit];
 
     return (
         <Surface
             className={cn(
-                "grid place-items-center h-64 w-32",
+                "grid grid-cols-3 grid-rows-3 place-items-center h-64 w-32 p-3",
                 highlight && "ring ring-warning",
             )}
         >
-            {Array.from({ length: card.count }).map((_, index) => (
+            {fruitPositions[card.count].map((position, index) => (
                 <fruit.Icon
                     key={index}
-                    className={cn("stroke-3 size-10", fruit.className)}
+                    className={cn(
+                        "stroke-3 size-10",
+                        fruit.className,
+                        position,
+                    )}
                 />
             ))}
         </Surface>
