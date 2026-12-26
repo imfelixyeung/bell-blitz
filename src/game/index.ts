@@ -30,7 +30,7 @@ export const useGame = () => {
             card: null as Card | null,
         })),
     );
-    const [currentPlayerIndex, setCurrentPlayer] = useState(0);
+    const [currentPlayerIndex, setCurrentPlayer] = useState(-1);
     const [winningFruits, setWinningFruits] = useState<Fruit[]>([]);
     const [round, setRound] = useState<RoundResult>({
         correct: null,
