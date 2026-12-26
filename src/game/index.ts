@@ -8,6 +8,12 @@ export type RoundResult = {
     time: { start: number | null; end: number | null };
 };
 
+export type HistoryEntry = {
+    correct: boolean;
+    winningCombo: boolean;
+    responseTime: number;
+};
+
 const checkWinningCombination = (cards: Card[]) => {
     const counts: Record<Fruit, number> = {
         apple: 0,
@@ -42,6 +48,7 @@ export const useGame = ({
         correct: null,
         time: { start: null, end: null },
     });
+    const [history, setHistory] = useState<HistoryEntry[]>([]);
 
     const currentPlayer = players[currentPlayerIndex]!;
     const nextPlayerIndex = (currentPlayerIndex + 1) % PLAYER_COUNT;
@@ -93,10 +100,17 @@ export const useGame = ({
     const endRound = (correct: boolean) => {
         (correct ? onCorrect : onWrong)();
 
-        setRound(({ time: { start } }) => ({
-            correct,
-            time: { start, end: Date.now() },
-        }));
+        const end = Date.now();
+        const { start } = round.time;
+        setRound({ correct, time: { start, end } });
+        setHistory((entries) => [
+            ...entries,
+            {
+                correct,
+                winningCombo: winningFruits.length > 0,
+                responseTime: start === null ? 0 : end - start,
+            },
+        ]);
     };
 
     const canAnswer = round.time.start !== null && round.correct === null;
@@ -114,14 +128,20 @@ export const useGame = ({
         answer(false);
     };
 
+    const resetHistory = () => {
+        setHistory([]);
+    };
+
     return {
         step,
         bellYes,
         bellNo,
+        resetHistory,
         players,
         winningFruits,
         currentPlayer,
         nextPlayer,
         round,
+        history,
     };
 };

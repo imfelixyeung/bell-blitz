@@ -1,3 +1,4 @@
+import { formatDuration } from "@/format";
 import type { RoundResult } from "@/game";
 import { cn } from "@heroui/styles";
 import { useEffect, useState } from "react";
@@ -32,7 +33,7 @@ const Timer = ({ round }: { round: RoundResult }) => {
         return () => clearInterval(interval);
     }, [round]);
 
-    return <div>{duration / 1000} s</div>;
+    return <div>{formatDuration(duration)}</div>;
 };
 
 export default Results;
