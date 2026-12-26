@@ -34,7 +34,8 @@ export function App() {
                             <div
                                 className={cn(
                                     "border",
-                                    game.nextPlayer === player &&
+                                    game.round.correct !== null &&
+                                        game.nextPlayer === player &&
                                         "border-b-warning",
                                     game.currentPlayer === player &&
                                         "animate-in zoom-in",
