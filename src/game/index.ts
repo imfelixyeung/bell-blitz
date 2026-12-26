@@ -3,6 +3,11 @@ import { makeDeck, type Card, type Fruit } from "./deck";
 
 const PLAYER_COUNT = 6;
 
+export type RoundResult = {
+    correct: boolean | null;
+    time: { start: number | null; end: number | null };
+};
+
 const checkWinningCombination = (cards: Card[]) => {
     const counts: Record<Fruit, number> = {
         apple: 0,
@@ -27,20 +32,34 @@ export const useGame = () => {
     );
     const [currentPlayerIndex, setCurrentPlayer] = useState(0);
     const [winningFruits, setWinningFruits] = useState<Fruit[]>([]);
+    const [round, setRound] = useState<RoundResult>({
+        correct: null,
+        time: { start: null, end: null },
+    });
 
     const currentPlayer = players[currentPlayerIndex]!;
     const nextPlayerIndex = (currentPlayerIndex + 1) % PLAYER_COUNT;
     const nextPlayer = players[nextPlayerIndex]!;
 
+    const canStep = round.time.start === null || round.time.end !== null;
+
     const step = () => {
-        const nextCardIndex = Math.floor(Math.random() * deck.length);
-        const nextCard = deck[nextCardIndex]!;
+        let theDeck = deck;
+        if (!canStep) return;
+        if (winningFruits.length > 0) {
+            // Reset the deck.
+            theDeck = makeDeck();
+            players.forEach((p) => (p.card = null));
+        }
+
+        const nextCardIndex = Math.floor(Math.random() * theDeck.length);
+        const nextCard = theDeck[nextCardIndex]!;
 
         const oldCard = nextPlayer.card;
         nextPlayer.card = nextCard;
 
         setDeck(() => {
-            const newDeck = [...deck];
+            const newDeck = [...theDeck];
             newDeck.splice(nextCardIndex, 1);
             oldCard && newDeck.push(oldCard);
             return newDeck;
@@ -58,7 +77,43 @@ export const useGame = () => {
         setWinningFruits(() => {
             return checkWinningCombination(shownCards);
         });
+
+        startRound();
     };
 
-    return { step, players, winningFruits, currentPlayer, nextPlayer };
+    const startRound = () => {
+        setRound({ correct: null, time: { start: Date.now(), end: null } });
+    };
+    const endRound = (correct: boolean) => {
+        setRound(({ time: { start } }) => ({
+            correct,
+            time: { start, end: Date.now() },
+        }));
+    };
+
+    const canAnswer = round.time.start !== null && round.correct === null;
+    const answer = (guessWinning: boolean) => {
+        if (!canAnswer) return;
+        const hasWinningFruit = winningFruits.length > 0;
+        const correct = guessWinning === hasWinningFruit;
+        endRound(correct);
+    };
+
+    const bellYes = () => {
+        answer(true);
+    };
+    const bellNo = () => {
+        answer(false);
+    };
+
+    return {
+        step,
+        bellYes,
+        bellNo,
+        players,
+        winningFruits,
+        currentPlayer,
+        nextPlayer,
+        round,
+    };
 };
