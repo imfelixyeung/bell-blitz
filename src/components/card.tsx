@@ -45,4 +45,8 @@ const Card = ({ card, highlight }: { card: CardType; highlight: boolean }) => {
     );
 };
 
+const EmptyCard = () => <Surface className="h-64 w-32">{null}</Surface>;
+
+Card.Empty = EmptyCard;
+
 export default Card;

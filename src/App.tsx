@@ -31,7 +31,7 @@ export function App() {
                                 )}
                                 key={index}
                             >
-                                {player.card && (
+                                {player.card ? (
                                     <Card
                                         card={player.card}
                                         highlight={
@@ -41,6 +41,8 @@ export function App() {
                                             )
                                         }
                                     />
+                                ) : (
+                                    <Card.Empty />
                                 )}
                             </div>
                         );
