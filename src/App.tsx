@@ -2,31 +2,16 @@ import { cn } from "@heroui/styles";
 import Card from "./components/card";
 import { GameProvider, useGame } from "./game";
 import "./index.css";
-import { useHotkeys } from "@tanstack/react-hotkeys";
 import History from "./components/history";
 import Results from "./components/results";
 import correctSound from "@/assets/correct.wav";
 import wrongSound from "@/assets/wrong.wav";
 import useSound from "use-sound";
+import Controls from "./components/controls";
 
 const GameBoard = () => {
-    const {
-        step,
-        bellYes,
-        bellNo,
-        players,
-        currentPlayer,
-        nextPlayer,
-        winningFruits,
-        round,
-    } = useGame();
-
-    useHotkeys([
-        { hotkey: "ArrowUp", callback: step },
-        { hotkey: "ArrowDown", callback: step },
-        { hotkey: "ArrowLeft", callback: bellNo },
-        { hotkey: "ArrowRight", callback: bellYes },
-    ]);
+    const { players, currentPlayer, nextPlayer, winningFruits, round } =
+        useGame();
 
     return (
         <div className="flex min-h-screen">
@@ -66,6 +51,7 @@ const GameBoard = () => {
                         })}
                     </div>
                 </div>
+                <Controls />
             </main>
         </div>
     );
