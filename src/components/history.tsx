@@ -1,5 +1,5 @@
 import { formatDuration } from "@/format";
-import type { HistoryEntry } from "@/game";
+import { useGame, type HistoryEntry } from "@/game";
 import { Button } from "@heroui/react";
 import { cn } from "@heroui/styles";
 import { useEffect, useRef } from "react";
@@ -39,13 +39,8 @@ const Stat = ({ label, value }: { label: string; value: string }) => (
     </div>
 );
 
-const History = ({
-    entries,
-    onReset,
-}: {
-    entries: HistoryEntry[];
-    onReset: () => void;
-}) => {
+const History = () => {
+    const { history: entries, resetHistory: onReset } = useGame();
     const listRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {

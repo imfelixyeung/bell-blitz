@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { makeDeck, type Card, type Fruit } from "./deck";
 
 const PLAYER_COUNT = 6;
@@ -12,6 +12,23 @@ export type HistoryEntry = {
     correct: boolean;
     winningCombo: boolean;
     responseTime: number;
+};
+
+export type Player = {
+    card: Card | null;
+};
+
+export type GameContextValue = {
+    step: () => void;
+    bellYes: () => void;
+    bellNo: () => void;
+    resetHistory: () => void;
+    players: Player[];
+    winningFruits: Fruit[];
+    currentPlayer: Player;
+    nextPlayer: Player;
+    round: RoundResult;
+    history: HistoryEntry[];
 };
 
 const checkWinningCombination = (cards: Card[]) => {
@@ -29,18 +46,20 @@ const checkWinningCombination = (cards: Card[]) => {
         .map(([fruit]) => fruit as Fruit);
 };
 
-export const useGame = ({
-    onCorrect,
-    onWrong,
+export const GameContext = createContext<GameContextValue | null>(null);
+
+export const GameProvider = ({
+    children,
+    onCorrect = () => {},
+    onWrong = () => {},
 }: {
-    onCorrect: () => void;
-    onWrong: () => void;
+    children: ReactNode;
+    onCorrect?: () => void;
+    onWrong?: () => void;
 }) => {
     const [deck, setDeck] = useState(() => makeDeck());
-    const [players, setPlayers] = useState(() =>
-        Array.from({ length: PLAYER_COUNT }).map(() => ({
-            card: null as Card | null,
-        })),
+    const [players, setPlayers] = useState<Player[]>(() =>
+        Array.from({ length: PLAYER_COUNT }).map(() => ({ card: null })),
     );
     const [currentPlayerIndex, setCurrentPlayer] = useState(-1);
     const [winningFruits, setWinningFruits] = useState<Fruit[]>([]);
@@ -132,16 +151,30 @@ export const useGame = ({
         setHistory([]);
     };
 
-    return {
-        step,
-        bellYes,
-        bellNo,
-        resetHistory,
-        players,
-        winningFruits,
-        currentPlayer,
-        nextPlayer,
-        round,
-        history,
-    };
+    return (
+        <GameContext.Provider
+            value={{
+                step,
+                bellYes,
+                bellNo,
+                resetHistory,
+                players,
+                winningFruits,
+                currentPlayer,
+                nextPlayer,
+                round,
+                history,
+            }}
+        >
+            {children}
+        </GameContext.Provider>
+    );
+};
+
+export const useGame = () => {
+    const game = useContext(GameContext);
+    if (game === null) {
+        throw new Error("useGame must be used within a GameProvider");
+    }
+    return game;
 };

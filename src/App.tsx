@@ -1,6 +1,6 @@
 import { cn } from "@heroui/styles";
 import Card from "./components/card";
-import { useGame } from "./game";
+import { GameProvider, useGame } from "./game";
 import "./index.css";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import History from "./components/history";
@@ -9,38 +9,41 @@ import correctSound from "@/assets/correct.wav";
 import wrongSound from "@/assets/wrong.wav";
 import useSound from "use-sound";
 
-export function App() {
-    const [playCorrect] = useSound(correctSound);
-    const [playWrong] = useSound(wrongSound);
-
-    const game = useGame({
-        onCorrect: () => void playCorrect(),
-        onWrong: () => void playWrong(),
-    });
+const GameBoard = () => {
+    const {
+        step,
+        bellYes,
+        bellNo,
+        players,
+        currentPlayer,
+        nextPlayer,
+        winningFruits,
+        round,
+    } = useGame();
 
     useHotkeys([
-        { hotkey: "ArrowUp", callback: () => game.step() },
-        { hotkey: "ArrowDown", callback: () => game.step() },
-        { hotkey: "ArrowLeft", callback: () => game.bellNo() },
-        { hotkey: "ArrowRight", callback: () => game.bellYes() },
+        { hotkey: "ArrowUp", callback: step },
+        { hotkey: "ArrowDown", callback: step },
+        { hotkey: "ArrowLeft", callback: bellNo },
+        { hotkey: "ArrowRight", callback: bellYes },
     ]);
 
     return (
         <div className="flex min-h-screen">
-            <History entries={game.history} onReset={game.resetHistory} />
+            <History />
             <main className="flex flex-1 flex-col justify-center items-center gap-3">
-                <Results round={game.round} />
+                <Results />
                 <div className="flex">
                     <div className="grid grid-cols-3 grid-rows-2">
-                        {game.players.map((player, index) => {
+                        {players.map((player, index) => {
                             return (
                                 <div
                                     className={cn(
                                         "border",
-                                        game.round.correct !== null &&
-                                            game.nextPlayer === player &&
+                                        round.correct !== null &&
+                                            nextPlayer === player &&
                                             "border-b-warning",
-                                        game.currentPlayer === player &&
+                                        currentPlayer === player &&
                                             "animate-in zoom-in",
                                     )}
                                     key={index}
@@ -49,8 +52,8 @@ export function App() {
                                         <Card
                                             card={player.card}
                                             highlight={
-                                                game.round.time.end !== null &&
-                                                game.winningFruits.includes(
+                                                round.time.end !== null &&
+                                                winningFruits.includes(
                                                     player.card.fruit,
                                                 )
                                             }
@@ -65,6 +68,20 @@ export function App() {
                 </div>
             </main>
         </div>
+    );
+};
+
+export function App() {
+    const [playCorrect] = useSound(correctSound);
+    const [playWrong] = useSound(wrongSound);
+
+    return (
+        <GameProvider
+            onCorrect={() => void playCorrect()}
+            onWrong={() => void playWrong()}
+        >
+            <GameBoard />
+        </GameProvider>
     );
 }
 

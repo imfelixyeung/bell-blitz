@@ -1,9 +1,11 @@
 import { formatDuration } from "@/format";
-import type { RoundResult } from "@/game";
+import { useGame } from "@/game";
 import { cn } from "@heroui/styles";
 import { useEffect, useState } from "react";
 
-const Results = ({ round }: { round: RoundResult }) => {
+const Results = () => {
+    const { round } = useGame();
+
     return (
         <div
             className={cn(
@@ -16,12 +18,13 @@ const Results = ({ round }: { round: RoundResult }) => {
                 <>{round.correct === true && "Correct"}</>
                 <>{round.correct === false && "Wrong"}</>
             </span>
-            <Timer round={round} />
+            <Timer />
         </div>
     );
 };
 
-const Timer = ({ round }: { round: RoundResult }) => {
+const Timer = () => {
+    const { round } = useGame();
     const [duration, setDuration] = useState(0);
 
     useEffect(() => {
