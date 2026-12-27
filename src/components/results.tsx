@@ -9,14 +9,16 @@ const Results = () => {
     return (
         <div
             className={cn(
-                "h-8 flex justify-center items-center font-bold min-w-sm gap-3",
+                "flex h-10 w-full max-w-[min(28rem,48dvh)] items-center justify-center gap-3 rounded-md font-bold sm:max-w-[min(32rem,48dvh)] [@media(max-height:600px)]:max-w-[min(28rem,44dvh)]",
                 round.correct === true && "bg-success text-success-foreground",
                 round.correct === false && "bg-danger text-danger-foreground",
+                round.correct === null && "bg-default-100 text-foreground",
             )}
         >
             <span className="uppercase">
-                <>{round.correct === true && "Correct"}</>
-                <>{round.correct === false && "Wrong"}</>
+                {round.correct === true && "Correct"}
+                {round.correct === false && "Wrong"}
+                {round.correct === null && "Spot 5 of a kind"}
             </span>
             <Timer />
         </div>

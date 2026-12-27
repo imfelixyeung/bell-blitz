@@ -54,7 +54,7 @@ const Card = ({ card, highlight }: { card: CardType; highlight: boolean }) => {
     return (
         <Surface
             className={cn(
-                "grid grid-cols-3 grid-rows-3 place-items-center h-64 w-32 p-3",
+                "grid aspect-[1/2] w-full grid-cols-3 grid-rows-3 place-items-center p-2 sm:p-3",
                 highlight && "ring ring-warning",
             )}
         >
@@ -62,7 +62,7 @@ const Card = ({ card, highlight }: { card: CardType; highlight: boolean }) => {
                 <fruit.Icon
                     key={index}
                     className={cn(
-                        "stroke-3 size-10",
+                        "stroke-3 size-7 sm:size-9 md:size-10 [@media(max-height:600px)]:size-6",
                         fruit.className,
                         position,
                     )}
@@ -72,7 +72,9 @@ const Card = ({ card, highlight }: { card: CardType; highlight: boolean }) => {
     );
 };
 
-const EmptyCard = () => <Surface className="h-64 w-32">{null}</Surface>;
+const EmptyCard = () => (
+    <Surface className="aspect-[1/2] w-full">{null}</Surface>
+);
 
 Card.Empty = EmptyCard;
 

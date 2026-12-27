@@ -51,7 +51,7 @@ const History = () => {
     const stats = computeStats(entries);
 
     return (
-        <aside className="sticky top-0 flex h-screen w-56 shrink-0 flex-col border-r bg-surface">
+        <aside className="flex w-full shrink-0 flex-col border-t bg-surface lg:sticky lg:top-0 lg:h-dvh lg:w-72 lg:border-t-0 lg:border-l">
             <div className="flex items-center justify-between border-b px-3 py-2">
                 <span className="text-sm font-bold uppercase tracking-wide">
                     History
@@ -69,7 +69,7 @@ const History = () => {
 
             <div
                 ref={listRef}
-                className="grid flex-1 grid-cols-[1fr_auto_1fr] content-start gap-x-2 gap-y-1 overflow-y-auto p-2"
+                className="grid max-h-52 grid-cols-[1fr_auto_1fr] content-start gap-x-2 gap-y-1 overflow-y-auto p-2 lg:max-h-none lg:flex-1"
             >
                 {entries.length === 0 ? (
                     <span className="col-span-3 text-sm text-muted">
@@ -130,7 +130,7 @@ const History = () => {
                         </span>
                     </div>
                 </div>
-                <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-t pt-2">
+                <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-t pt-2 sm:grid-cols-4 lg:grid-cols-2">
                     <Stat label="Avg time" value={stats.average} />
                     <Stat label="Best time" value={stats.best} />
                     <Stat label="Correct" value={String(stats.correct)} />

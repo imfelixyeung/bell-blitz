@@ -14,11 +14,10 @@ const GameBoard = () => {
         useGame();
 
     return (
-        <div className="flex min-h-screen">
-            <History />
-            <main className="flex flex-1 flex-col justify-center items-center gap-3">
+        <div className="flex min-h-dvh flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] lg:flex-row">
+            <main className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 px-3 py-4 sm:gap-4 sm:px-4 [@media(max-height:600px)]:gap-2 [@media(max-height:600px)]:py-2">
                 <Results />
-                <div className="flex">
+                <div className="w-full max-w-[min(28rem,48dvh)] sm:max-w-[min(32rem,48dvh)] [@media(max-height:600px)]:max-w-[min(28rem,44dvh)]">
                     <div className="grid grid-cols-3 grid-rows-2">
                         {players.map((player, index) => {
                             return (
@@ -53,6 +52,7 @@ const GameBoard = () => {
                 </div>
                 <Controls />
             </main>
+            <History />
         </div>
     );
 };

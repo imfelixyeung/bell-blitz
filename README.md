@@ -43,6 +43,19 @@ Run the production server:
 bun start
 ```
 
+## PWA
+
+`bun run build` copies `public/` into `dist/`, adds PWA `<link>` tags to `dist/index.html`, and generates `dist/sw.js` with Workbox (`generateSW`), precaching the app shell, audio, manifest, and icons for offline play. The service worker is only registered in production builds.
+
+Replace the placeholder icons in `public/icons/` (generated from `placehold.co`) and update `public/manifest.json` if you change filenames or add densities:
+
+| File                    | Size    | Purpose                    |
+| ----------------------- | ------- | -------------------------- |
+| `icon-192.png`          | 192×192 | Manifest & browser favicon |
+| `icon-512.png`          | 512×512 | Manifest (install prompt)  |
+| `icon-maskable-512.png` | 512×512 | Manifest maskable icon     |
+| `apple-touch-icon.png`  | 180×180 | iOS home screen icon       |
+
 ## Scripts
 
 - `bun dev` – start the dev server with hot reload

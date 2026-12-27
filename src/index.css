@@ -1,3 +1,9 @@
 @import "tailwindcss";
 @import "@heroui/styles";
 @import "tw-animate-css";
+
+@layer base {
+    html {
+        overscroll-behavior: none;
+    }
+}

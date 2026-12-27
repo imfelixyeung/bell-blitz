@@ -8,6 +8,10 @@
 import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { App } from "./App";
+import { registerServiceWorker, setupPwaLinks } from "./pwa";
+
+setupPwaLinks();
+registerServiceWorker();
 
 const elem = document.getElementById("root")!;
 const app = (
