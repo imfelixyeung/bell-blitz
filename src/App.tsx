@@ -2,7 +2,7 @@ import { cn } from "@heroui/styles";
 import Card from "./components/card";
 import { GameProvider, useGame } from "./game";
 import "./index.css";
-import History from "./components/history";
+import History, { HistorySheet } from "./components/history";
 import Results from "./components/results";
 import correctSound from "@/assets/correct.wav";
 import wrongSound from "@/assets/wrong.wav";
@@ -15,6 +15,13 @@ const GameBoard = () => {
 
     return (
         <div className="flex min-h-dvh flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] lg:flex-row">
+            <History />
+            <div className="flex w-full items-center justify-between px-3 pt-2 [@media(max-height:600px)]:pt-0 lg:hidden">
+                <span className="text-xs font-bold uppercase tracking-wide">
+                    Bell Blitz
+                </span>
+                <HistorySheet />
+            </div>
             <main className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 px-3 py-4 sm:gap-4 sm:px-4 [@media(max-height:600px)]:gap-2 [@media(max-height:600px)]:py-2">
                 <Results />
                 <div className="w-full max-w-[min(28rem,48dvh)] sm:max-w-[min(32rem,48dvh)] [@media(max-height:600px)]:max-w-[min(28rem,44dvh)]">
@@ -52,7 +59,6 @@ const GameBoard = () => {
                 </div>
                 <Controls />
             </main>
-            <History />
         </div>
     );
 };
