@@ -55,6 +55,7 @@ export const StatisticsModal = () => {
         sessionId,
         sessionStartedAt,
         isHistoryOpen,
+        isSettingsOpen,
     } = useGame();
 
     // Global "S" shortcut to open statistics (never fires while an overlay is
@@ -64,7 +65,7 @@ export const StatisticsModal = () => {
             hotkey: "S",
             callback: () => openStats("overview"),
             options: {
-                enabled: !isStatsOpen && !isHistoryOpen,
+                enabled: !isStatsOpen && !isHistoryOpen && !isSettingsOpen,
                 ignoreInputs: true,
                 preventDefault: true,
             },

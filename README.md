@@ -11,15 +11,15 @@ A fast-paced card game built with [Bun](https://bun.com), React, and Tailwind CS
 
 ## Controls
 
-| Key                       | Action                              |
-| ------------------------- | ----------------------------------- |
-| `Arrow Up` / `Arrow Down` | Reveal the next card                |
-| `Arrow Right`             | Bell: "Yes" (there is a total of 5) |
-| `Arrow Left`              | Bell: "No" (there is no total of 5) |
-| `S`                       | Open the Statistics dashboard       |
-| `Escape`                  | Close Statistics or History         |
+| Key                       | Action                                 |
+| ------------------------- | -------------------------------------- |
+| `Arrow Up` / `Arrow Down` | Reveal the next card                   |
+| `Arrow Right`             | Bell: "Yes" (there is a total of 5)    |
+| `Arrow Left`              | Bell: "No" (there is no total of 5)    |
+| `S`                       | Open the Statistics dashboard          |
+| `Escape`                  | Close Statistics, Settings, or History |
 
-Arrow keys are disabled while the Statistics dashboard or the mobile History sheet is open, so navigating tabs and dialogs never deals cards or rings the bell by accident.
+Arrow keys are disabled while the Statistics dashboard, Settings modal, or mobile History sheet is open, so navigating tabs, sliders, and dialogs never deals cards or rings the bell by accident.
 
 ## Statistics & training dashboard
 
@@ -40,6 +40,10 @@ Scope data to the **live current session**, **last 7 sessions**, **all completed
 - Reloading or closing the browser mid-session does not lose progress: any unfinished active session is automatically archived (idempotently, safe under React StrictMode) the next time the app loads.
 - Up to 500 session summaries are kept; full raw event logs are retained on the 25 most recent sessions (older sessions keep exact pooled counts, rates, means, and standard deviations). If storage quota is exceeded, raw event logs are pruned before summaries.
 - **Export JSON** in the Statistics header downloads all saved sessions (and current live events) as a JSON file.
+
+## Settings
+
+Open Settings with the gear button in the desktop History sidebar, mobile top bar, or mobile History sheet. It has a single **Sound volume** slider (0–100%) that controls the correct and wrong sound effects; sliding to 0% silences them. The value persists in `localStorage` under `bell-blitz:settings:v1` and defaults to 100%.
 
 ## Getting started
 

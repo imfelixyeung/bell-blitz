@@ -12,6 +12,11 @@ import {
     StatisticsModal,
     StatsTriggerButton,
 } from "./components/stats/statistics-modal";
+import {
+    SettingsModal,
+    SettingsTriggerButton,
+} from "./components/settings-modal";
+import { useVolume } from "./settings";
 
 const GameBoard = () => {
     const { players, currentPlayer, nextPlayer, winningFruits, round } =
@@ -26,6 +31,7 @@ const GameBoard = () => {
                 </span>
                 <div className="flex items-center gap-1">
                     <StatsTriggerButton />
+                    <SettingsTriggerButton className="h-8 px-2.5" />
                     <HistorySheet />
                 </div>
             </div>
@@ -71,8 +77,9 @@ const GameBoard = () => {
 };
 
 export function App() {
-    const [playCorrect] = useSound(correctSound);
-    const [playWrong] = useSound(wrongSound);
+    const [volume, setVolume] = useVolume();
+    const [playCorrect] = useSound(correctSound, { volume });
+    const [playWrong] = useSound(wrongSound, { volume });
 
     return (
         <GameProvider
@@ -81,6 +88,7 @@ export function App() {
         >
             <GameBoard />
             <StatisticsModal />
+            <SettingsModal volume={volume} onVolumeChange={setVolume} />
         </GameProvider>
     );
 }

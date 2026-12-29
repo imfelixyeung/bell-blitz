@@ -3,9 +3,17 @@ import { Button, ButtonGroup } from "@heroui/react";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 
 const Controls = () => {
-    const { round, step, bellYes, bellNo, isStatsOpen, isHistoryOpen } =
-        useGame();
-    const gameHotkeysEnabled = !isStatsOpen && !isHistoryOpen;
+    const {
+        round,
+        step,
+        bellYes,
+        bellNo,
+        isStatsOpen,
+        isHistoryOpen,
+        isSettingsOpen,
+    } = useGame();
+    const gameHotkeysEnabled =
+        !isStatsOpen && !isHistoryOpen && !isSettingsOpen;
 
     useHotkeys(
         [

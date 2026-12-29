@@ -6,6 +6,7 @@ import { Button, Sheet } from "@heroui/react";
 import { cn } from "@heroui/styles";
 import { BarChart3, HistoryIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { SettingsTriggerButton } from "./settings-modal";
 import { useFinishAndReviewSession } from "./stats/use-finish-session";
 
 const outcomeMeta: Record<
@@ -187,11 +188,14 @@ const HistoryStats = () => {
 
 const History = () => (
     <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r bg-surface lg:flex">
-        <div className="flex items-center justify-between border-b px-3 py-2">
+        <div className="flex items-center justify-between border-b px-3 py-2 flex-wrap">
             <span className="text-sm font-bold uppercase tracking-wide">
                 History
             </span>
-            <StatsButton />
+            <div className="flex items-center gap-1">
+                <StatsButton />
+                <SettingsTriggerButton variant="secondary" />
+            </div>
         </div>
         <HistoryList />
         <HistoryStats />
@@ -225,7 +229,10 @@ export const HistorySheet = () => {
                             <Sheet.Heading className="text-sm font-bold uppercase tracking-wide">
                                 History
                             </Sheet.Heading>
-                            <StatsButton />
+                            <div className="flex items-center gap-1">
+                                <StatsButton />
+                                <SettingsTriggerButton variant="secondary" />
+                            </div>
                         </Sheet.Header>
                         <Sheet.Body className="flex min-h-0 flex-col px-2 pb-3">
                             <History.List className="max-h-[45dvh]" />

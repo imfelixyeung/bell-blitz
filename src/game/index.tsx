@@ -64,6 +64,9 @@ export type GameContextValue = {
     setStatsSessionKey: (key: string) => void;
     isHistoryOpen: boolean;
     setHistoryOpen: (open: boolean) => void;
+    isSettingsOpen: boolean;
+    openSettings: () => void;
+    closeSettings: () => void;
 };
 
 const checkWinningCombination = (cards: Card[]) => {
@@ -114,6 +117,7 @@ export const GameProvider = ({
     const [statsTab, setStatsTab] = useState<StatsTab>("overview");
     const [statsSessionKey, setStatsSessionKey] = useState<string>("current");
     const [isHistoryOpen, setHistoryOpen] = useState(false);
+    const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
     const lastDealtSlotRef = useRef(0);
 
@@ -304,6 +308,7 @@ export const GameProvider = ({
                 });
             }
             setHistoryOpen(false);
+            setIsSettingsOpen(false);
             setIsStatsOpen(true);
         },
         [history.length, sessions],
@@ -315,7 +320,20 @@ export const GameProvider = ({
 
     const handleSetHistoryOpen = useCallback((open: boolean) => {
         setHistoryOpen(open);
-        if (open) setIsStatsOpen(false);
+        if (open) {
+            setIsStatsOpen(false);
+            setIsSettingsOpen(false);
+        }
+    }, []);
+
+    const openSettings = useCallback(() => {
+        setIsStatsOpen(false);
+        setHistoryOpen(false);
+        setIsSettingsOpen(true);
+    }, []);
+
+    const closeSettings = useCallback(() => {
+        setIsSettingsOpen(false);
     }, []);
 
     return (
@@ -344,6 +362,9 @@ export const GameProvider = ({
                 setStatsSessionKey,
                 isHistoryOpen,
                 setHistoryOpen: handleSetHistoryOpen,
+                isSettingsOpen,
+                openSettings,
+                closeSettings,
             }}
         >
             {children}
