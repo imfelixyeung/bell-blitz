@@ -7,6 +7,13 @@ export const fruits = [
 ] as const;
 export type Fruit = (typeof fruits)[number];
 
+export const fruitLabels: Record<Fruit, string> = {
+    apple: "Apple",
+    avocado: "Avocado",
+    banana: "Banana",
+    grape: "Grape",
+};
+
 export const fruitCounts = [1, 2, 3, 4, 5] as const;
 export type FruitCount = (typeof fruitCounts)[number];
 

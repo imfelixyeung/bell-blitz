@@ -1,16 +1,21 @@
 import { useGame } from "@/game";
 import { Button, ButtonGroup } from "@heroui/react";
 import { useHotkeys } from "@tanstack/react-hotkeys";
-import React from "react";
 
 const Controls = () => {
-    const { round, step, bellYes, bellNo } = useGame();
-    useHotkeys([
-        { hotkey: "ArrowUp", callback: step },
-        { hotkey: "ArrowDown", callback: step },
-        { hotkey: "ArrowLeft", callback: bellNo },
-        { hotkey: "ArrowRight", callback: bellYes },
-    ]);
+    const { round, step, bellYes, bellNo, isStatsOpen, isHistoryOpen } =
+        useGame();
+    const gameHotkeysEnabled = !isStatsOpen && !isHistoryOpen;
+
+    useHotkeys(
+        [
+            { hotkey: "ArrowUp", callback: step },
+            { hotkey: "ArrowDown", callback: step },
+            { hotkey: "ArrowLeft", callback: bellNo },
+            { hotkey: "ArrowRight", callback: bellYes },
+        ],
+        { enabled: gameHotkeysEnabled },
+    );
 
     const canStep = round.time.start === null || round.time.end !== null;
     const canAnswer = round.time.start !== null && round.correct === null;
@@ -54,7 +59,7 @@ const Controls = () => {
                 )}
             </ButtonGroup>
             <p className="mt-2 hidden text-center text-xs text-muted sm:block [@media(max-height:600px)]:hidden">
-                Arrow keys: Up/Down next, Left skip, Right bell
+                Arrow keys: Up/Down next, Left skip, Right bell · S stats
             </p>
         </div>
     );

@@ -1,29 +1,7 @@
-import type { Card as CardType, Fruit } from "@/game/deck";
+import type { Card as CardType } from "@/game/deck";
 import { Surface } from "@heroui/react";
 import { cn } from "@heroui/styles";
-import {
-    AppleIcon,
-    AvocadoIcon,
-    BananaIcon,
-    GrapeIcon,
-    type LucideIcon,
-} from "lucide-react";
-
-const fruitData: Record<Fruit, { Icon: LucideIcon; className: string }> = {
-    apple: { Icon: AppleIcon, className: "text-red-600 fill-red-600" },
-    avocado: {
-        Icon: AvocadoIcon,
-        className: "text-green-600 fill-green-600",
-    },
-    banana: {
-        Icon: BananaIcon,
-        className: "text-yellow-600 fill-yellow-600",
-    },
-    grape: {
-        Icon: GrapeIcon,
-        className: "text-indigo-600 fill-indigo-600",
-    },
-};
+import { fruitVisuals } from "./fruit-visuals";
 
 const fruitPositions: Record<CardType["count"], string[]> = {
     1: ["col-start-2 row-start-2"],
@@ -49,7 +27,7 @@ const fruitPositions: Record<CardType["count"], string[]> = {
 };
 
 const Card = ({ card, highlight }: { card: CardType; highlight: boolean }) => {
-    const fruit = fruitData[card.fruit];
+    const fruit = fruitVisuals[card.fruit];
 
     return (
         <Surface

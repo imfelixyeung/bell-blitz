@@ -16,6 +16,30 @@ A fast-paced card game built with [Bun](https://bun.com), React, and Tailwind CS
 | `Arrow Up` / `Arrow Down` | Reveal the next card                |
 | `Arrow Right`             | Bell: "Yes" (there is a total of 5) |
 | `Arrow Left`              | Bell: "No" (there is no total of 5) |
+| `S`                       | Open the Statistics dashboard       |
+| `Escape`                  | Close Statistics or History         |
+
+Arrow keys are disabled while the Statistics dashboard or the mobile History sheet is open, so navigating tabs and dialogs never deals cards or rings the bell by accident.
+
+## Statistics & training dashboard
+
+Open Statistics with `S`, the **Stats** button (desktop sidebar, mobile top bar, or History sheet), or **Finish** in the History panel. All stats are derived from a raw log of card-level events (`timestamp`, `visibleCards`, `validOpportunity`, `triggerFruits`, `userPressed`, `reactionTime`, `correct`, plus `id` and `slotIndex`) stored outside the game engine, so new metrics can be added without changing gameplay.
+
+The dashboard has three tabs:
+
+- **Overview** — Average reaction time (correct decisions), hit rate, false alarms, missed opportunities, total cards played, valid bell opportunities, correct rejections, overall decision accuracy, personal best reaction time, a secondary 0–100 performance score (weighted toward balanced accuracy with accuracy-gated speed and consistency bonuses), and "what to practise next" insights and goals.
+- **Breakdown** — Fruit recognition matrix (`apple`, `avocado`, `banana`, `grape`), confusion matrix (exactly five / not five × bell / skip) with outcome rates, correct reaction-time histogram (`Under 250 ms`, `250–350 ms`, `350–450 ms`, `450–550 ms`, `Over 550 ms`) with median and standard deviation, and situation difficulty by cards visible, fruit types visible, and simultaneous trigger fruits.
+- **Progress** — Line charts across completed sessions for average reaction time, hit rate, false alarm rate, and session score; personal bests (session-average bests require ≥ 10 answered cards); and comparisons against the previous session, last 7 sessions, all-time average, or first session.
+
+Scope data to the **live current session**, **last 7 sessions**, **all completed sessions**, or **any individual session**.
+
+### Session lifecycle & persistence
+
+- Sessions and stats persist in `localStorage` under `bell-blitz:stats:v1`.
+- **Finish** (History panel) archives the current session to storage and immediately opens its post-session Overview, then deals a fresh board for a new session.
+- Reloading or closing the browser mid-session does not lose progress: any unfinished active session is automatically archived (idempotently, safe under React StrictMode) the next time the app loads.
+- Up to 500 session summaries are kept; full raw event logs are retained on the 25 most recent sessions (older sessions keep exact pooled counts, rates, means, and standard deviations). If storage quota is exceeded, raw event logs are pruned before summaries.
+- **Export JSON** in the Statistics header downloads all saved sessions (and current live events) as a JSON file.
 
 ## Getting started
 
@@ -62,4 +86,5 @@ Replace the placeholder icons in `public/icons/` (generated from `placehold.co`)
 - `bun run build` – build the app
 - `bun start` – run the production server
 - `bun run typecheck` – type check the project
+- `bun test` – run unit tests for the statistics engine, storage, and insights
 - `bun run ci` – format, type check, and lint

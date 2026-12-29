@@ -1,4 +1,26 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+    type ReactNode,
+} from "react";
+import {
+    STORAGE_KEY,
+    archiveSession,
+    computeTriggerFruits,
+    loadStoredStats,
+    makeId,
+    persistActiveSession,
+    recoverInitialStoredStats,
+    saveStoredStats,
+    type CardEvent,
+    type SessionRecord,
+    type StatsTab,
+    type StoredStats,
+} from "@/stats";
 import { makeDeck, type Card, type Fruit } from "./deck";
 
 const PLAYER_COUNT = 6;
@@ -8,11 +30,7 @@ export type RoundResult = {
     time: { start: number | null; end: number | null };
 };
 
-export type HistoryEntry = {
-    correct: boolean;
-    winningCombo: boolean;
-    responseTime: number;
-};
+export type HistoryEntry = CardEvent;
 
 export type Player = {
     card: Card | null;
@@ -23,12 +41,29 @@ export type GameContextValue = {
     bellYes: () => void;
     bellNo: () => void;
     resetHistory: () => void;
+    /** Archive the current session (if non-empty) and deal a fresh board. */
+    finishSession: () => SessionRecord | null;
     players: Player[];
     winningFruits: Fruit[];
     currentPlayer: Player;
     nextPlayer: Player;
     round: RoundResult;
-    history: HistoryEntry[];
+    /** Raw card-level events for the current (in-progress) session. */
+    history: CardEvent[];
+    /** Completed, persisted sessions in chronological order. */
+    sessions: SessionRecord[];
+    sessionId: string;
+    sessionStartedAt: number;
+    isStatsOpen: boolean;
+    statsTab: StatsTab;
+    /** Scope key for Overview/Breakdown: "current", "last7", "all", or session id. */
+    statsSessionKey: string;
+    openStats: (tab?: StatsTab, sessionKey?: string) => void;
+    closeStats: () => void;
+    setStatsTab: (tab: StatsTab) => void;
+    setStatsSessionKey: (key: string) => void;
+    isHistoryOpen: boolean;
+    setHistoryOpen: (open: boolean) => void;
 };
 
 const checkWinningCombination = (cards: Card[]) => {
@@ -67,13 +102,50 @@ export const GameProvider = ({
         correct: null,
         time: { start: null, end: null },
     });
-    const [history, setHistory] = useState<HistoryEntry[]>([]);
+    const [history, setHistory] = useState<CardEvent[]>([]);
+    const [sessionMeta, setSessionMeta] = useState(() => ({
+        id: makeId(),
+        startedAt: Date.now(),
+    }));
+    const [sessions, setSessions] = useState<SessionRecord[]>(
+        () => recoverInitialStoredStats().sessions,
+    );
+    const [isStatsOpen, setIsStatsOpen] = useState(false);
+    const [statsTab, setStatsTab] = useState<StatsTab>("overview");
+    const [statsSessionKey, setStatsSessionKey] = useState<string>("current");
+    const [isHistoryOpen, setHistoryOpen] = useState(false);
+
+    const lastDealtSlotRef = useRef(0);
 
     const currentPlayer = players[currentPlayerIndex]!;
     const nextPlayerIndex = (currentPlayerIndex + 1) % PLAYER_COUNT;
     const nextPlayer = players[nextPlayerIndex]!;
 
     const canStep = round.time.start === null || round.time.end !== null;
+
+    // Persist the in-progress session so an interrupted session is recovered
+    // and archived on the next page load.
+    useEffect(() => {
+        if (history.length === 0) {
+            persistActiveSession(null);
+            return;
+        }
+        persistActiveSession({
+            id: sessionMeta.id,
+            startedAt: sessionMeta.startedAt,
+            events: history,
+        });
+    }, [history, sessionMeta]);
+
+    // Keep completed session list in sync if another tab updates storage.
+    useEffect(() => {
+        const onStorage = (event: StorageEvent) => {
+            if (event.key !== null && event.key !== STORAGE_KEY) return;
+            setSessions(loadStoredStats().sessions);
+        };
+        window.addEventListener("storage", onStorage);
+        return () => window.removeEventListener("storage", onStorage);
+    }, []);
 
     const step = () => {
         let theDeck = deck;
@@ -103,6 +175,7 @@ export const GameProvider = ({
         });
 
         setCurrentPlayer(nextPlayerIndex);
+        lastDealtSlotRef.current = nextPlayerIndex;
 
         const shownCards = players.map((p) => p.card).filter((c) => c !== null);
 
@@ -116,20 +189,40 @@ export const GameProvider = ({
     const startRound = () => {
         setRound({ correct: null, time: { start: Date.now(), end: null } });
     };
-    const endRound = (correct: boolean) => {
+
+    const endRound = (correct: boolean, userPressed: boolean) => {
         (correct ? onCorrect : onWrong)();
 
         const end = Date.now();
         const { start } = round.time;
         setRound({ correct, time: { start, end } });
-        setHistory((entries) => [
-            ...entries,
-            {
-                correct,
-                winningCombo: winningFruits.length > 0,
-                responseTime: start === null ? 0 : end - start,
-            },
-        ]);
+
+        // Snapshot card objects so later in-place board updates cannot mutate
+        // already-recorded events.
+        const visibleCards = players
+            .map((p) => p.card)
+            .filter((c): c is Card => c !== null)
+            .map((c) => ({ ...c }));
+        const triggerFruits =
+            visibleCards.length > 0
+                ? computeTriggerFruits(visibleCards)
+                : [...winningFruits];
+        const validOpportunity = triggerFruits.length > 0;
+        const timestamp = start ?? end;
+
+        const event: CardEvent = {
+            id: makeId(),
+            timestamp,
+            visibleCards,
+            slotIndex: lastDealtSlotRef.current,
+            validOpportunity,
+            triggerFruits,
+            userPressed,
+            reactionTime: Math.max(0, end - timestamp),
+            correct: userPressed === validOpportunity,
+        };
+
+        setHistory((entries) => [...entries, event]);
     };
 
     const canAnswer = round.time.start !== null && round.correct === null;
@@ -137,7 +230,7 @@ export const GameProvider = ({
         if (!canAnswer) return;
         const hasWinningFruit = winningFruits.length > 0;
         const correct = guessWinning === hasWinningFruit;
-        endRound(correct);
+        endRound(correct, guessWinning);
     };
 
     const bellYes = () => {
@@ -147,9 +240,83 @@ export const GameProvider = ({
         answer(false);
     };
 
-    const resetHistory = () => {
+    const resetBoard = () => {
+        setDeck(makeDeck());
+        setPlayers(
+            Array.from({ length: PLAYER_COUNT }).map(() => ({ card: null })),
+        );
+        setCurrentPlayer(-1);
+        setWinningFruits([]);
+        setRound({ correct: null, time: { start: null, end: null } });
         setHistory([]);
+        setSessionMeta({ id: makeId(), startedAt: Date.now() });
     };
+
+    const resetHistory = () => {
+        resetBoard();
+        persistActiveSession(null);
+    };
+
+    const finishSession = (): SessionRecord | null => {
+        const events = history;
+        const meta = sessionMeta;
+
+        resetBoard();
+
+        if (events.length === 0) {
+            const current = loadStoredStats();
+            saveStoredStats({ ...current, activeSession: null });
+            return null;
+        }
+
+        const stored = loadStoredStats();
+        const { data, record } = archiveSession(stored, {
+            id: meta.id,
+            startedAt: meta.startedAt,
+            events,
+        });
+        const nextData: StoredStats = { ...data, activeSession: null };
+        saveStoredStats(nextData);
+        setSessions(nextData.sessions);
+        return record;
+    };
+
+    const openStats = useCallback(
+        (tab: StatsTab = "overview", sessionKey?: string) => {
+            setStatsTab(tab);
+            if (sessionKey !== undefined) {
+                setStatsSessionKey(sessionKey);
+            } else {
+                setStatsSessionKey((prev) => {
+                    // Preserve an explicit non-current scope the user chose earlier.
+                    if (
+                        prev !== "current" &&
+                        prev !== "last7" &&
+                        prev !== "all" &&
+                        sessions.some((s) => s.id === prev)
+                    ) {
+                        return prev;
+                    }
+                    if (prev === "last7" || prev === "all") return prev;
+                    if (history.length > 0) return "current";
+                    const last = sessions[sessions.length - 1];
+                    return last ? last.id : "current";
+                });
+            }
+            setHistoryOpen(false);
+            setIsStatsOpen(true);
+        },
+        [history.length, sessions],
+    );
+
+    const closeStats = useCallback(() => {
+        setIsStatsOpen(false);
+    }, []);
+
+    const handleSetHistoryOpen = useCallback((open: boolean) => {
+        setHistoryOpen(open);
+        if (open) setIsStatsOpen(false);
+    }, []);
 
     return (
         <GameContext.Provider
@@ -158,12 +325,25 @@ export const GameProvider = ({
                 bellYes,
                 bellNo,
                 resetHistory,
+                finishSession,
                 players,
                 winningFruits,
                 currentPlayer,
                 nextPlayer,
                 round,
                 history,
+                sessions,
+                sessionId: sessionMeta.id,
+                sessionStartedAt: sessionMeta.startedAt,
+                isStatsOpen,
+                statsTab,
+                statsSessionKey,
+                openStats,
+                closeStats,
+                setStatsTab,
+                setStatsSessionKey,
+                isHistoryOpen,
+                setHistoryOpen: handleSetHistoryOpen,
             }}
         >
             {children}

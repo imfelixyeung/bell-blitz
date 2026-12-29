@@ -30,11 +30,17 @@ const Timer = () => {
     const [duration, setDuration] = useState(0);
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            if (!round.time.start) return;
+        if (round.time.start === null) {
+            setDuration(0);
+            return;
+        }
+        const start = round.time.start;
+        const tick = () => {
             const end = round.time.end ?? Date.now();
-            setDuration(end - round.time.start);
-        }, 10);
+            setDuration(Math.max(0, end - start));
+        };
+        tick();
+        const interval = setInterval(tick, 10);
         return () => clearInterval(interval);
     }, [round]);
 

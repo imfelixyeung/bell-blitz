@@ -8,6 +8,10 @@ import correctSound from "@/assets/correct.wav";
 import wrongSound from "@/assets/wrong.wav";
 import useSound from "use-sound";
 import Controls from "./components/controls";
+import {
+    StatisticsModal,
+    StatsTriggerButton,
+} from "./components/stats/statistics-modal";
 
 const GameBoard = () => {
     const { players, currentPlayer, nextPlayer, winningFruits, round } =
@@ -20,7 +24,10 @@ const GameBoard = () => {
                 <span className="text-xs font-bold uppercase tracking-wide">
                     Bell Blitz
                 </span>
-                <HistorySheet />
+                <div className="flex items-center gap-1">
+                    <StatsTriggerButton />
+                    <HistorySheet />
+                </div>
             </div>
             <main className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 px-3 py-4 sm:gap-4 sm:px-4 [@media(max-height:600px)]:gap-2 [@media(max-height:600px)]:py-2">
                 <Results />
@@ -73,6 +80,7 @@ export function App() {
             onWrong={() => void playWrong()}
         >
             <GameBoard />
+            <StatisticsModal />
         </GameProvider>
     );
 }

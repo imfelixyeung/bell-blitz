@@ -8,6 +8,7 @@
         "start": "NODE_ENV=production bun src/index.ts",
         "build": "bun run build.ts",
         "typecheck": "bun check",
+        "test": "bun test",
         "ci": "bun fmt && bun check && bun lint"
     },
     "dependencies": {
