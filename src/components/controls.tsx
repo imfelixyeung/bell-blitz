@@ -23,7 +23,7 @@ const Controls = () => {
                         fullWidth
                         onClick={step}
                         size="lg"
-                        variant="outline"
+                        variant="tertiary"
                         className="touch-manipulation h-full col-span-2"
                     >
                         {round.time.start === null ? "Deal" : "Next"}
@@ -35,7 +35,7 @@ const Controls = () => {
                             onClick={bellNo}
                             fullWidth
                             size="lg"
-                            variant="outline"
+                            variant="tertiary"
                             className="touch-manipulation h-full"
                         >
                             Skip
@@ -44,7 +44,7 @@ const Controls = () => {
                             onClick={bellYes}
                             fullWidth
                             size="lg"
-                            variant="outline"
+                            variant="tertiary"
                             className="touch-manipulation h-full"
                         >
                             <ButtonGroup.Separator />
