@@ -16,37 +16,43 @@ const Controls = () => {
     const canAnswer = round.time.start !== null && round.correct === null;
 
     return (
-        <div className="w-full max-w-[min(28rem,48dvh)] sm:max-w-[min(32rem,48dvh)] [@media(max-height:600px)]:max-w-[min(28rem,44dvh)]">
-            {canStep && (
-                <Button
-                    fullWidth
-                    onClick={step}
-                    size="lg"
-                    className="min-h-12 touch-manipulation"
-                >
-                    {round.time.start === null ? "Deal" : "Next"}
-                </Button>
-            )}
-            {canAnswer && (
-                <ButtonGroup className="w-full">
+        <div className="flex flex-col grow w-full max-w-[min(28rem,48dvh)] sm:max-w-[min(32rem,48dvh)] [@media(max-height:600px)]:max-w-[min(28rem,44dvh)]">
+            <ButtonGroup className="w-full h-full grow grid grid-cols-2">
+                {canStep && (
                     <Button
-                        onClick={bellNo}
                         fullWidth
+                        onClick={step}
                         size="lg"
-                        className="min-h-12 touch-manipulation"
+                        variant="outline"
+                        className="touch-manipulation h-full col-span-2"
                     >
-                        Skip
+                        {round.time.start === null ? "Deal" : "Next"}
                     </Button>
-                    <Button
-                        onClick={bellYes}
-                        fullWidth
-                        size="lg"
-                        className="min-h-12 touch-manipulation"
-                    >
-                        Bell
-                    </Button>
-                </ButtonGroup>
-            )}
+                )}
+                {canAnswer && (
+                    <>
+                        <Button
+                            onClick={bellNo}
+                            fullWidth
+                            size="lg"
+                            variant="outline"
+                            className="touch-manipulation h-full"
+                        >
+                            Skip
+                        </Button>
+                        <Button
+                            onClick={bellYes}
+                            fullWidth
+                            size="lg"
+                            variant="outline"
+                            className="touch-manipulation h-full"
+                        >
+                            <ButtonGroup.Separator />
+                            Bell
+                        </Button>
+                    </>
+                )}
+            </ButtonGroup>
             <p className="mt-2 hidden text-center text-xs text-muted sm:block [@media(max-height:600px)]:hidden">
                 Arrow keys: Up/Down next, Left skip, Right bell
             </p>
