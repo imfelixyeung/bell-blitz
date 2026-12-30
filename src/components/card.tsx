@@ -26,7 +26,15 @@ const fruitPositions: Record<CardType["count"], string[]> = {
     ],
 };
 
-const Card = ({ card, highlight }: { card: CardType; highlight: boolean }) => {
+const Card = ({
+    card,
+    highlight,
+    className,
+}: {
+    card: CardType;
+    highlight: boolean;
+    className: string;
+}) => {
     const fruit = fruitVisuals[card.fruit];
 
     return (
@@ -34,6 +42,7 @@ const Card = ({ card, highlight }: { card: CardType; highlight: boolean }) => {
             className={cn(
                 "grid aspect-[1/2] w-full grid-cols-3 grid-rows-3 place-items-center p-2 sm:p-3",
                 highlight && "ring ring-warning",
+                className,
             )}
         >
             {fruitPositions[card.count].map((position, index) => (

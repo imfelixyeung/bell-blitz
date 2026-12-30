@@ -22,6 +22,7 @@ import {
     type StoredStats,
 } from "@/stats";
 import { makeDeck, type Card, type Fruit } from "./deck";
+import { Pile } from "./pile";
 
 const PLAYER_COUNT = 6;
 
@@ -33,7 +34,7 @@ export type RoundResult = {
 export type HistoryEntry = CardEvent;
 
 export type Player = {
-    card: Card | null;
+    pile: Pile;
 };
 
 export type GameContextValue = {
@@ -97,7 +98,7 @@ export const GameProvider = ({
 }) => {
     const [deck, setDeck] = useState(() => makeDeck());
     const [players, setPlayers] = useState<Player[]>(() =>
-        Array.from({ length: PLAYER_COUNT }).map(() => ({ card: null })),
+        Array.from({ length: PLAYER_COUNT }).map(() => ({ pile: new Pile() })),
     );
     const [currentPlayerIndex, setCurrentPlayer] = useState(-1);
     const [winningFruits, setWinningFruits] = useState<Fruit[]>([]);
@@ -157,14 +158,13 @@ export const GameProvider = ({
         if (winningFruits.length > 0) {
             // Reset the deck.
             theDeck = makeDeck();
-            players.forEach((p) => (p.card = null));
+            players.forEach((p) => (p.pile = new Pile()));
         }
 
         const nextCardIndex = Math.floor(Math.random() * theDeck.length);
         const nextCard = theDeck[nextCardIndex]!;
 
-        const oldCard = nextPlayer.card;
-        nextPlayer.card = nextCard;
+        const oldCard = nextPlayer.pile.addCard(nextCard);
 
         setDeck(() => {
             const newDeck = [...theDeck];
@@ -181,7 +181,9 @@ export const GameProvider = ({
         setCurrentPlayer(nextPlayerIndex);
         lastDealtSlotRef.current = nextPlayerIndex;
 
-        const shownCards = players.map((p) => p.card).filter((c) => c !== null);
+        const shownCards = players
+            .map((p) => p.pile.visibleCard())
+            .filter((c) => c !== null);
 
         setWinningFruits(() => {
             return checkWinningCombination(shownCards);
@@ -204,7 +206,7 @@ export const GameProvider = ({
         // Snapshot card objects so later in-place board updates cannot mutate
         // already-recorded events.
         const visibleCards = players
-            .map((p) => p.card)
+            .map((p) => p.pile.visibleCard())
             .filter((c): c is Card => c !== null)
             .map((c) => ({ ...c }));
         const triggerFruits =
@@ -247,7 +249,9 @@ export const GameProvider = ({
     const resetBoard = () => {
         setDeck(makeDeck());
         setPlayers(
-            Array.from({ length: PLAYER_COUNT }).map(() => ({ card: null })),
+            Array.from({ length: PLAYER_COUNT }).map(() => ({
+                pile: new Pile(),
+            })),
         );
         setCurrentPlayer(-1);
         setWinningFruits([]);

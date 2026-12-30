@@ -17,6 +17,7 @@ import {
     SettingsTriggerButton,
 } from "./components/settings-modal";
 import { useVolume } from "./settings";
+import CardPile from "./components/card-pile";
 
 const GameBoard = () => {
     const { players, currentPlayer, nextPlayer, winningFruits, round } =
@@ -47,24 +48,13 @@ const GameBoard = () => {
                                         round.correct !== null &&
                                             nextPlayer === player &&
                                             "border-b-warning",
-                                        currentPlayer === player &&
-                                            "animate-in zoom-in",
                                     )}
                                     key={index}
                                 >
-                                    {player.card ? (
-                                        <Card
-                                            card={player.card}
-                                            highlight={
-                                                round.time.end !== null &&
-                                                winningFruits.includes(
-                                                    player.card.fruit,
-                                                )
-                                            }
-                                        />
-                                    ) : (
-                                        <Card.Empty />
-                                    )}
+                                    <CardPile
+                                        pile={player.pile}
+                                        currentPlayer={currentPlayer === player}
+                                    />
                                 </div>
                             );
                         })}
