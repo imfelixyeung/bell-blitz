@@ -1,5 +1,4 @@
 import { cn } from "@heroui/styles";
-import Card from "./components/card";
 import { GameProvider, useGame } from "./game";
 import "./index.css";
 import History, { HistorySheet } from "./components/history";
@@ -20,8 +19,7 @@ import { useVolume } from "./settings";
 import CardPile from "./components/card-pile";
 
 const GameBoard = () => {
-    const { players, currentPlayer, nextPlayer, winningFruits, round } =
-        useGame();
+    const { players, currentPlayer, nextPlayer, round } = useGame();
 
     return (
         <div className="flex min-h-dvh flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] lg:flex-row">

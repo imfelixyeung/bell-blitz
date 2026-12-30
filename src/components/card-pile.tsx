@@ -17,8 +17,9 @@ const CardPile = ({
         <div className="grid grid-cols-1 grid-rows-1">
             {visibleCard === null && <Card.Empty />}
 
-            {pile.cards.map((card) => (
+            {pile.cards.map((card, index) => (
                 <Card
+                    key={index}
                     card={card}
                     highlight={
                         round.time.end !== null &&

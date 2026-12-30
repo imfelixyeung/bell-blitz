@@ -1,7 +1,7 @@
 import { useGame } from "@/game";
 import { Button, Label, Modal, Slider } from "@heroui/react";
 import { cn } from "@heroui/styles";
-import { Settings as SettingsIcon, Volume2 } from "lucide-react";
+import { Settings as SettingsIcon } from "lucide-react";
 
 export const SettingsTriggerButton = ({
     className,
